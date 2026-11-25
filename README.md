@@ -4,27 +4,36 @@ Citu is a small, statically typed, C-like teaching language. This repository
 contains the initial scaffolding for a compiler pipeline; compiler stages are
 placeholders and are not implemented yet.
 
+## Language
+
+Citu is a small C-like language with Roman-Urdu keywords:
+
+| Construct | Syntax |
+| --- | --- |
+| Declaration | `int32 x;` or `int32 x medalo 5;` |
+| Assignment | `x medalo a + 5 * b;` |
+| Comparison | `x > 10;` |
+| If / else | `agar (x > 10) shuro ... khatam magar shuro ... khatam` |
+| While | `jabtak (x > 10) shuro ... khatam` |
+| Print | `likho(x);` |
+
 ## Pipeline
 
 ```text
-Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> TAC Generator -> TAC Interpreter
+Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> (Phase 4: Code Gen)
 ```
+
+Phases 2 (lexer + parser) and 3 (semantic analyzer) are implemented.
+Code generation (`codegen.py`, `tac.py`, `interpreter.py`) is still a scaffold.
 
 ## Usage
 
-The package uses a `src/` layout. In PowerShell, make it importable from the
-workspace root and invoke the CLI:
-
 ```powershell
 $env:PYTHONPATH = "src"
-python -m citu.main examples\hello.citu --emit tok
+python -m citu.main examples\good.citu
 ```
 
-Available `--emit` choices are `tok`, `ast`, `sym`, `tac`, and `run`. Generated
-intermediate files are written to `out/`. Stages currently raise
-`NotImplementedError("TODO")`.
-
-Install the test dependency and run the test suite with:
+Output goes to `out/`: `<name>.tok`, `<name>.ast.json`, `<name>.sym`.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -40,15 +49,14 @@ python -m pytest
 |-- examples/
 |   |-- hello.citu
 |   |-- factorial_loop.citu
-|   `-- fib.citu
+|   |-- good.citu
+|   `-- bad.citu
 |-- src/
 |   `-- citu/
 |       |-- __init__.py
-|       |-- tokens.py
 |       |-- lexer.py
 |       |-- ast_nodes.py
 |       |-- parser.py
-|       |-- symbol_table.py
 |       |-- semantic.py
 |       |-- tac.py
 |       |-- codegen.py

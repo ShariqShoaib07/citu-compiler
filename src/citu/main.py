@@ -1,8 +1,9 @@
-"""CLI (phase 2): python -m citu.main <file.citu>   (run with PYTHONPATH=src)
-Writes out/<name>.tok and out/<name>.ast.json"""
+"""CLI: python -m citu.main <file.citu>   (run from the src folder)
+Writes out/<name>.tok, out/<name>.ast.json, out/<name>.sym"""
 import json, os, sys
 from .lexer import tokenize, write_tokens, CituError
 from .parser import Parser
+from .semantic import SemanticAnalyzer, write_symbols
 
 
 def main():
@@ -18,9 +19,14 @@ def main():
         ast = Parser(toks).parse()
     except CituError as e:
         print(e); return 1
+    sem = SemanticAnalyzer()
+    errors = sem.analyze(ast)
     json.dump(ast.to_dict(), open(f"out/{base}.ast.json", "w"), indent=2)
-    print("OK: lexing and parsing succeeded")
-    return 0
+    write_symbols(sem.table, f"out/{base}.sym")
+    for e in errors:
+        print(e)
+    print("OK: no errors" if not errors else f"{len(errors)} semantic error(s)")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
