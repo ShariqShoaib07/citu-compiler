@@ -1,111 +1,162 @@
-"""Parser scaffold for doc/design.md section 2.2."""
-
-from .ast_nodes import ASTNode, Type
-from .tokens import Token
+"""Phase 2b - Recursive-descent parser. Input: list[Token]. Output: AST (Node)."""
+from .lexer import CituError
+from .ast_nodes import Node
 
 
 class Parser:
-    """Parse a token list using the Citu grammar."""
+    def __init__(self, tokens):
+        self.toks, self.pos = tokens, 0
 
-    def __init__(self, tokens: list[Token]) -> None:
-        self.tokens = tokens
+    # ---- helpers
+    def peek(self, k=0):
+        return self.toks[min(self.pos + k, len(self.toks) - 1)]
 
-    def program(self) -> ASTNode:
-        """Input: the parser's token list. Output: a Program node; implements section 2.2 rule `program`."""
-        raise NotImplementedError("TODO")
+    def advance(self):
+        t = self.peek(); self.pos += 1; return t
 
-    def declaration(self) -> ASTNode:
-        """Input: the next declaration tokens. Output: a declaration node; implements section 2.2 rule `declaration`."""
-        raise NotImplementedError("TODO")
+    def is_(self, lexeme, k=0):
+        t = self.peek(k)
+        return t.lexeme == lexeme and t.type != "EOF"
 
-    def var_decl(self) -> ASTNode:
-        """Input: the next variable-declaration tokens. Output: a VarDecl node; implements section 2.2 rule `varDecl`."""
-        raise NotImplementedError("TODO")
+    def error(self, msg, tok=None):
+        t = tok or self.peek()
+        raise CituError("Syntax", t.line, t.col, msg)
 
-    def func_decl(self) -> ASTNode:
-        """Input: the next function-declaration tokens. Output: a FuncDecl node; implements section 2.2 rule `funcDecl`."""
-        raise NotImplementedError("TODO")
+    def expect(self, lexeme, what=None):
+        if not self.is_(lexeme):
+            t = self.peek()
+            found = "end of file" if t.type == "EOF" else repr(t.lexeme)
+            self.error(f"expected {what or repr(lexeme)}, found {found}")
+        return self.advance()
 
-    def params(self) -> list[tuple[Type, str]]:
-        """Input: the next parameter tokens. Output: ordered type/name pairs; implements section 2.2 rule `params`."""
-        raise NotImplementedError("TODO")
+    def end_stmt(self):          # ';' is optional so both styles work
+        if self.is_(";"):
+            self.advance()
 
-    def type(self) -> Type:
-        """Input: the next type token. Output: its Citu type; implements section 2.2 rule `type`."""
-        raise NotImplementedError("TODO")
+    # ---- grammar
+    def parse(self):
+        prog = Node("Program", line=1)
+        while self.peek().type != "EOF":
+            prog.children.append(self.statement())
+        return prog
 
-    def statement(self) -> ASTNode:
-        """Input: the next statement tokens. Output: a statement node; implements section 2.2 rule `statement`."""
-        raise NotImplementedError("TODO")
+    def statement(self):
+        t = self.peek()
+        if t.type == "TYPE":
+            return self.declaration()
+        if self.is_("agar"):
+            return self.if_stmt()
+        if self.is_("jabtak"):
+            return self.while_stmt()
+        if self.is_("likho"):
+            return self.print_stmt()
+        if self.is_("shuro"):
+            return self.block()
+        if self.is_("khatam"):
+            self.error("'khatam' without matching 'shuro'")
+        if self.is_("magar"):
+            self.error("'magar' without matching 'agar'")
+        if t.type == "IDENT" and self.is_("medalo", 1):
+            return self.assignment()
+        return self.expr_stmt()
 
-    def expr_stmt(self) -> ASTNode:
-        """Input: the next expression-statement tokens. Output: an expression statement node; implements section 2.2 rule `exprStmt`."""
-        raise NotImplementedError("TODO")
+    def declaration(self):             # int32 x;   |   int32 x medalo 5;
+        ty = self.advance()
+        name = self.peek()
+        if name.type != "IDENT":
+            self.error("expected variable name after type")
+        self.advance()
+        node = Node("VarDecl", name.lexeme, line=name.line, col=name.col, dtype=ty.lexeme)
+        if self.is_("medalo"):
+            self.advance()
+            node.children.append(self.expression())
+        self.end_stmt()
+        return node
 
-    def print_stmt(self) -> ASTNode:
-        """Input: the next print-statement tokens. Output: a Print node; implements section 2.2 rule `printStmt`."""
-        raise NotImplementedError("TODO")
+    def assignment(self):              # x medalo expr;
+        name = self.advance(); self.advance()
+        node = Node("Assign", name.lexeme, [self.expression()], name.line, name.col)
+        self.end_stmt()
+        return node
 
-    def if_stmt(self) -> ASTNode:
-        """Input: the next if-statement tokens. Output: an If node; implements section 2.2 rule `ifStmt`."""
-        raise NotImplementedError("TODO")
+    def expr_stmt(self):               # x > 10;
+        e = self.expression()
+        self.end_stmt()
+        return Node("ExprStmt", "", [e], e.line, e.col)
 
-    def while_stmt(self) -> ASTNode:
-        """Input: the next while-statement tokens. Output: a While node; implements section 2.2 rule `whileStmt`."""
-        raise NotImplementedError("TODO")
+    def condition(self):
+        self.expect("(")
+        e = self.expression()
+        self.expect(")")
+        return e
 
-    def return_stmt(self) -> ASTNode:
-        """Input: the next return-statement tokens. Output: a Return node; implements section 2.2 rule `returnStmt`."""
-        raise NotImplementedError("TODO")
+    def block(self):                   # shuro ... khatam
+        start = self.expect("shuro")
+        node = Node("Block", line=start.line, col=start.col)
+        while not self.is_("khatam"):
+            if self.peek().type == "EOF":
+                self.error("missing 'khatam' to close block opened at line %d" % start.line)
+            node.children.append(self.statement())
+        self.advance()
+        return node
 
-    def block(self) -> ASTNode:
-        """Input: the next block tokens. Output: a Block node; implements section 2.2 rule `block`."""
-        raise NotImplementedError("TODO")
+    def body(self):                    # block, or single statement
+        return self.block() if self.is_("shuro") else self.statement()
 
-    def expression(self) -> ASTNode:
-        """Input: the next expression tokens. Output: an expression node; implements section 2.2 rule `expression`."""
-        raise NotImplementedError("TODO")
+    def if_stmt(self):                 # agar (c) shuro..khatam [magar ...]
+        t = self.advance()
+        node = Node("If", line=t.line, col=t.col)
+        node.children.append(self.condition())
+        node.children.append(self.block())
+        if self.is_("magar"):
+            self.advance()
+            node.children.append(self.if_stmt() if self.is_("agar") else self.body())
+        return node
 
-    def assignment(self) -> ASTNode:
-        """Input: the next assignment tokens. Output: an assignment or logicOr node; implements section 2.2 rule `assignment`."""
-        raise NotImplementedError("TODO")
+    def while_stmt(self):
+        t = self.advance()
+        node = Node("While", line=t.line, col=t.col)
+        node.children.append(self.condition())
+        node.children.append(self.block())
+        return node
 
-    def logic_or(self) -> ASTNode:
-        """Input: the next logical-OR tokens. Output: an expression node; implements section 2.2 rule `logicOr`."""
-        raise NotImplementedError("TODO")
+    def print_stmt(self):              # likho(x)
+        t = self.advance()
+        self.expect("(")
+        e = self.expression()
+        self.expect(")")
+        self.end_stmt()
+        return Node("Print", "", [e], t.line, t.col)
 
-    def logic_and(self) -> ASTNode:
-        """Input: the next logical-AND tokens. Output: an expression node; implements section 2.2 rule `logicAnd`."""
-        raise NotImplementedError("TODO")
+    # ---- expressions (lowest to highest precedence)
+    def binary(self, sub, ops):
+        left = sub()
+        while self.peek().type == "OP" and self.peek().lexeme in ops:
+            op = self.advance()
+            left = Node("BinaryOp", op.lexeme, [left, sub()], op.line, op.col)
+        return left
 
-    def equality(self) -> ASTNode:
-        """Input: the next equality tokens. Output: an expression node; implements section 2.2 rule `equality`."""
-        raise NotImplementedError("TODO")
+    def expression(self): return self.binary(self.logic_and, {"||"})
+    def logic_and(self):  return self.binary(self.equality, {"&&"})
+    def equality(self):   return self.binary(self.comparison, {"==", "!="})
+    def comparison(self): return self.binary(self.term, {"<", "<=", ">", ">="})
+    def term(self):       return self.binary(self.factor, {"+", "-"})
+    def factor(self):     return self.binary(self.unary, {"*", "/", "%"})
 
-    def comparison(self) -> ASTNode:
-        """Input: the next comparison tokens. Output: an expression node; implements section 2.2 rule `comparison`."""
-        raise NotImplementedError("TODO")
+    def unary(self):
+        t = self.peek()
+        if t.type == "OP" and t.lexeme in ("-", "!"):
+            self.advance()
+            return Node("UnaryOp", t.lexeme, [self.unary()], t.line, t.col)
+        return self.primary()
 
-    def term(self) -> ASTNode:
-        """Input: the next additive tokens. Output: an expression node; implements section 2.2 rule `term`."""
-        raise NotImplementedError("TODO")
-
-    def factor(self) -> ASTNode:
-        """Input: the next multiplicative tokens. Output: an expression node; implements section 2.2 rule `factor`."""
-        raise NotImplementedError("TODO")
-
-    def unary(self) -> ASTNode:
-        """Input: the next unary-expression tokens. Output: an expression node; implements section 2.2 rule `unary`."""
-        raise NotImplementedError("TODO")
-
-    def call(self) -> ASTNode:
-        """Input: the next call-expression tokens. Output: a call or primary node; implements section 2.2 rule `call`."""
-        raise NotImplementedError("TODO")
-
-    def arguments(self) -> list[ASTNode]:
-        """Input: the next argument tokens. Output: ordered argument nodes; implements section 2.2 rule `arguments`."""
-        raise NotImplementedError("TODO")
-
-    def primary(self) -> ASTNode:
-        """Input: the next primary-expression token(s). Output: a primary node; implements section 2.2 rule `primary`."""
-        raise NotImplementedError("TODO")
+    def primary(self):
+        t = self.peek()
+        if t.type == "NUMBER":
+            self.advance(); return Node("Number", t.lexeme, line=t.line, col=t.col)
+        if t.type == "IDENT":
+            self.advance(); return Node("Identifier", t.lexeme, line=t.line, col=t.col)
+        if self.is_("("):
+            self.advance(); e = self.expression(); self.expect(")"); return e
+        found = "end of file" if t.type == "EOF" else repr(t.lexeme)
+        self.error(f"unexpected {found} in expression")
