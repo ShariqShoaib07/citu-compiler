@@ -20,11 +20,12 @@ Citu is a small C-like language with Roman-Urdu keywords:
 ## Pipeline
 
 ```text
-Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> (Phase 4: Code Gen)
+Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> Code Gen 1 (TAC) -> Code Gen 2 (optimiser) -> TAC interpreter
 ```
 
-Phases 2 (lexer + parser) and 3 (semantic analyzer) are implemented.
-Code generation (`codegen.py`, `tac.py`, `interpreter.py`) is still a scaffold.
+All phases are implemented: lexer/parser (2), semantic analyzer (3),
+Code Gen 1 = direct 1-to-1 TAC (`codegen.py`), Code Gen 2 = slightly optimised
+TAC (`optimizer.py`), plus a TAC interpreter (`interpreter.py`).
 
 ## Usage
 
@@ -33,7 +34,13 @@ $env:PYTHONPATH = "src"
 python -m citu.main examples\good.citu
 ```
 
-Output goes to `out/`: `<name>.tok`, `<name>.ast.json`, `<name>.sym`.
+Add `--run` to execute the program, `--opt` to also run the optimiser.
+
+```powershell
+python -m citu.main examples\factorial_loop.citu --opt --run
+```
+
+Output goes to `out/`: `<name>.tok`, `.ast.json`, `.sym`, `.tac`, `.opt.tac`.
 
 ```powershell
 python -m pip install -r requirements.txt

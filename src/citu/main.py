@@ -1,10 +1,12 @@
-"""CLI (phase 4a): python -m citu.main <file.citu> [--run]   (PYTHONPATH=src)
-Writes out/<name>.tok, .ast.json, .sym, .tac. With --run, executes the TAC."""
+"""CLI: python -m citu.main <file.citu> [--opt] [--run]   (PYTHONPATH=src)
+Writes out/<name>.tok, .ast.json, .sym, .tac (and .opt.tac with --opt).
+--run executes the TAC (the optimised one if --opt is given)."""
 import json, os, sys
 from .lexer import tokenize, write_tokens, CituError
 from .parser import Parser
 from .semantic import SemanticAnalyzer, write_symbols
 from .codegen import TACGenerator
+from .optimizer import optimize
 from .interpreter import TACInterpreter, RuntimeErr
 
 
@@ -16,10 +18,10 @@ def write_tac(code, path):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    run = "--run" in args
+    run, opt = "--run" in args, "--opt" in args
     files = [a for a in args if not a.startswith("--")]
     if not files:
-        print("usage: python -m citu.main <file.citu> [--run]"); return 2
+        print("usage: python -m citu.main <file.citu> [--opt] [--run]"); return 2
     path = files[0]
     base = os.path.splitext(os.path.basename(path))[0]
     os.makedirs("out", exist_ok=True)
@@ -42,6 +44,10 @@ def main(argv=None):
     code = TACGenerator().generate(ast)
     write_tac(code, f"out/{base}.tac")
     print(f"OK: {len(code)} TAC instructions -> out/{base}.tac")
+    if opt:
+        code = optimize(code)
+        write_tac(code, f"out/{base}.opt.tac")
+        print(f"OK: optimised to {len(code)} instructions -> out/{base}.opt.tac")
     if run:
         try:
             TACInterpreter().run(code)
