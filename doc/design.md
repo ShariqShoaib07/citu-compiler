@@ -6,7 +6,7 @@
 
 Citu is a small, statically typed, C-like teaching language whose keywords are Roman Urdu. The compiler pipeline is:
 
-**Source (.citu) → Lexer → Parser → Semantic Analyzer → Code Gen 1 (TAC) → Optimizer 1 (local) → Optimizer 2 (global) → TAC interpreter**
+**Source (.citu) → Lexer → Parser → Semantic Analyzer → Code Gen 1 (TAC) → Optimizer 1 (local) → Optimizer 2 (global) → Exe Gen → Linker → executable (.cexe) run on the VM**
 
 Each stage writes an intermediate file (Section 4) so stages can be tested independently.
 
@@ -234,17 +234,55 @@ The TAC is executed directly by a small interpreter. Values are 32-bit signed in
 
 Example, `int32 s medalo a + b * 2; likho(s);` with `a = 10`, `b = 3`: Code Gen 1 gives 6 instructions, Optimizer 1 gives 4 (`ASSIGN 10,a / ASSIGN 3,b / ASSIGN 16,s / PRINT 16`), and Optimizer 2 gives the single instruction `PRINT 16`.
 
-## 6. Usage
+## 6. Exe Gen and Linker (phase 6)
+
+**Exe Gen** (`exegen.py`) translates the final TAC into an *object file* (`<name>.obj`) for a stack machine. Each TAC instruction becomes a fixed sequence:
+
+| TAC | Stack-machine code |
+| --- | --- |
+| `ASSIGN a,-,r` | `PUSH a` (or `LOAD a`), `STORE r` |
+| `ADD a,b,r` (any binary op) | push `a`, push `b`, `ADD`, `STORE r` |
+| `NEG` / `NOT a,-,r` | push `a`, `NEG`/`NOT`, `STORE r` |
+| `LABEL L` | label `L:` |
+| `JMP L` | `JMP L` |
+| `JMPF c,L` | push `c`, `JZ L` |
+| `PRINT a` | push `a`, `CALL __print` |
+
+The program is exported as `main`; `__print` is an *external* symbol. Object file format (`objfile.py`): `CITUOBJ 1`, `MODULE`, `EXPORT`, `EXTERN`, `DATA` (variable names), `TEXT` (labels and instructions).
+
+The **runtime** (`runtime.py`) is a second object: `_start` (`CALL main`, `HALT`) and `__print` (`OUT`, `RET`).
+
+The **Linker** (`linker.py`) combines the runtime and program objects: it lays out the code (one instruction per address), assigns all variables slots in one data area, builds the global symbol table from the `EXPORT`s (duplicate symbol = error), replaces every label/variable name by a number (a name that is neither local nor exported is an *undefined reference* error) and writes the executable `<name>.cexe`:
+
+```
+CITUEXE 1
+ENTRY 0
+DATA 3
+CODE
+0000 CALL 4    ; main
+0001 HALT
+0002 OUT
+0003 RET
+0004 PUSH 19
+0005 STORE 0    ; x
+...
+```
+
+The **loader/VM** (`vm.py`, `python -m citu.vm file.cexe`) runs it with a code array, a data area, an operand stack and a call stack. Arithmetic matches the TAC interpreter (32-bit wrap-around, truncating `/` and `%`); errors such as division by zero or an infinite loop are reported as `Runtime error`. The output of the executable is tested to be identical to the TAC interpreter's.
+
+Instruction set: `PUSH LOAD STORE ADD SUB MUL DIV MOD LT LE GT GE EQ NE AND OR NEG NOT JMP JZ CALL RET OUT HALT`.
+
+## 7. Usage
 
 ```
 set PYTHONPATH=src            (PowerShell: $env:PYTHONPATH = "src")
-python -m citu.main examples/good.citu [--opt] [--opt1] [--opt2] [--run]
+python -m citu.main examples/good.citu [--opt] [--opt1] [--opt2] [--run] [--exe] [--run-exe]
 python -m pytest
 ```
 
-Outputs are written to `out/`: `.tok`, `.ast.json`, `.sym`, `.tac`, and `.opt.tac` / `.opt1.tac` / `.opt2.tac` for the optimisers.
+Outputs are written to `out/`: `.tok`, `.ast.json`, `.sym`, `.tac`, and `.opt.tac` / `.opt1.tac` / `.opt2.tac` for the optimisers, and `.obj`, `runtime.obj`, `.cexe` for phase 6.
 
-## 7. Git Repository
+## 8. Git Repository
 
 - **Student ID:** BSCS23180
 - **Repository URL:** `https://github.com/ShariqShoaib07/citu-compiler`
@@ -256,7 +294,8 @@ Outputs are written to `out/`: `.tok`, `.ast.json`, `.sym`, `.tac`, and `.opt.ta
 /doc        design document (this file)
 /examples   hello.citu, factorial_loop.citu, good.citu, bad.citu
 /src/citu   lexer, parser, ast_nodes, semantic, tac, codegen,
-            optimizer, optimizer1, optimizer2, interpreter, main
+            optimizer, optimizer1, optimizer2, interpreter,
+            objfile, exegen, runtime, linker, vm, main
 /tests      one test file per stage
 README.md
 ```
