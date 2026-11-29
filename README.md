@@ -34,13 +34,16 @@ $env:PYTHONPATH = "src"
 python -m citu.main examples\good.citu
 ```
 
-Add `--run` to execute the program, `--opt` to also run the optimiser.
+Add `--run` to execute the program. Optimisers: `--opt` (Code Gen 2),
+`--opt1` (Optimizer 1: local - folding, propagation, CSE) and `--opt2`
+(Optimizer 2: global - CFG constant propagation, jump threading, liveness-based
+dead-store elimination). `--opt1 --opt2` runs 1 then 2.
 
 ```powershell
 python -m citu.main examples\factorial_loop.citu --opt --run
 ```
 
-Output goes to `out/`: `<name>.tok`, `.ast.json`, `.sym`, `.tac`, `.opt.tac`.
+Output goes to `out/`: `<name>.tok`, `.ast.json`, `.sym`, `.tac`, `.opt.tac`, `.opt1.tac`, `.opt2.tac`.
 
 ```powershell
 python -m pip install -r requirements.txt
