@@ -1,12 +1,13 @@
-"""CLI: python -m citu.main <file.citu> [--opt] [--run]   (PYTHONPATH=src)
+"""CLI: python -m citu.main <file.citu> [--opt] [--opt1] [--run]   (PYTHONPATH=src)
 Writes out/<name>.tok, .ast.json, .sym, .tac (and .opt.tac with --opt).
---run executes the TAC (the optimised one if --opt is given)."""
+--opt1 = local optimiser. --run executes the final TAC."""
 import json, os, sys
 from .lexer import tokenize, write_tokens, CituError
 from .parser import Parser
 from .semantic import SemanticAnalyzer, write_symbols
 from .codegen import TACGenerator
 from .optimizer import optimize
+from .optimizer1 import optimize1
 from .interpreter import TACInterpreter, RuntimeErr
 
 
@@ -19,9 +20,10 @@ def write_tac(code, path):
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     run, opt = "--run" in args, "--opt" in args
+    opt1 = "--opt1" in args
     files = [a for a in args if not a.startswith("--")]
     if not files:
-        print("usage: python -m citu.main <file.citu> [--opt] [--run]"); return 2
+        print("usage: python -m citu.main <file.citu> [--opt] [--opt1] [--run]"); return 2
     path = files[0]
     base = os.path.splitext(os.path.basename(path))[0]
     os.makedirs("out", exist_ok=True)
@@ -48,6 +50,10 @@ def main(argv=None):
         code = optimize(code)
         write_tac(code, f"out/{base}.opt.tac")
         print(f"OK: optimised to {len(code)} instructions -> out/{base}.opt.tac")
+    if opt1:
+        code = optimize1(code)
+        write_tac(code, f"out/{base}.opt1.tac")
+        print(f"OK: optimizer 1 (local) -> {len(code)} instructions -> out/{base}.opt1.tac")
     if run:
         try:
             TACInterpreter().run(code)
