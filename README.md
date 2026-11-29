@@ -20,12 +20,13 @@ Citu is a small C-like language with Roman-Urdu keywords:
 ## Pipeline
 
 ```text
-Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> Code Gen 1 (TAC) -> Code Gen 2 (optimiser) -> TAC interpreter
+Source (.citu) -> Lexer -> Parser -> Semantic Analyzer -> Code Gen 1 (TAC) -> Optimizer 1 (local) -> Optimizer 2 (global) -> TAC interpreter
 ```
 
 All phases are implemented: lexer/parser (2), semantic analyzer (3),
 Code Gen 1 = direct 1-to-1 TAC (`codegen.py`), Code Gen 2 = slightly optimised
-TAC (`optimizer.py`), plus a TAC interpreter (`interpreter.py`).
+TAC (`optimizer.py`), Optimizer 1 = local and Optimizer 2 = global (phase 5),
+plus a TAC interpreter (`interpreter.py`). See `doc/design.md`.
 
 ## Usage
 
@@ -70,6 +71,9 @@ python -m pytest
 |       |-- semantic.py
 |       |-- tac.py
 |       |-- codegen.py
+|       |-- optimizer.py      (Code Gen 2)
+|       |-- optimizer1.py     (local)
+|       |-- optimizer2.py     (global)
 |       |-- interpreter.py
 |       `-- main.py
 |-- tests/
@@ -78,10 +82,11 @@ python -m pytest
 
 ## Implementation status
 
-- [ ] Lexer
-- [ ] Parser
-- [ ] Semantic analyzer
-- [ ] TAC generator
-- [ ] TAC interpreter
+- [x] Lexer
+- [x] Parser
+- [x] Semantic analyzer
+- [x] TAC generator
+- [x] TAC interpreter
+- [x] Optimizers (Code Gen 2, Optimizer 1, Optimizer 2)
 
 Authored by Shariq (BSCS23180), ITU.
