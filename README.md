@@ -49,6 +49,9 @@ python -m citu.main examples\factorial_loop.citu --opt --run
 `out/<name>.cexe`); `--run-exe` also runs the executable. An executable can be run
 later with `python -m citu.vm out\\good.cexe`.
 
+Error messages are in **Roman Urdu** by default and show the offending source
+line with a `^` under the position; `--lang en` switches to English.
+
 Output goes to `out/`: `<name>.tok`, `.ast.json`, `.sym`, `.tac`, `.opt.tac`, `.opt1.tac`, `.opt2.tac`.
 
 ```powershell
@@ -79,6 +82,7 @@ python -m pytest
 |       |-- optimizer.py      (Code Gen 2)
 |       |-- optimizer1.py     (local)
 |       |-- optimizer2.py     (global)
+|       |-- messages.py      (Roman Urdu / English error messages)
 |       |-- interpreter.py
 |       |-- objfile.py       (object-file format)
 |       |-- exegen.py        (Exe Gen)

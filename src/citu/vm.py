@@ -7,6 +7,7 @@ and a call stack. Arithmetic is shared with the TAC interpreter (32-bit
 wrap-around, C-style truncating / and %).
 """
 import sys
+from .messages import msg
 from .interpreter import ARITH, wrap32, RuntimeErr
 
 
@@ -40,7 +41,7 @@ def run_executable(code, entry, ndata, out=None, max_steps=10_000_000):
     while True:
         steps += 1
         if steps > max_steps:
-            raise RuntimeErr("step limit exceeded (infinite loop?)")
+            raise RuntimeErr(msg("rt_steps"))
         if not 0 <= pc < len(code):
             raise RuntimeErr(f"program counter out of range ({pc})")
         op, x = code[pc]; pc += 1
@@ -72,7 +73,7 @@ def main(argv=None):
         code, entry, ndata = load_executable(open(args[0]).read())
         run_executable(code, entry, ndata)
     except (ExeFormatError, RuntimeErr) as e:
-        print(f"Runtime error: {e}"); return 1
+        print(msg("runtime_error", text=e)); return 1
     return 0
 
 

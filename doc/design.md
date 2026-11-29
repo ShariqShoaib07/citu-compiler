@@ -188,7 +188,7 @@ SCOPE,NAME,TYPE,LINE
 1,t,int32,16
 ```
 
-The AST is re-emitted with every node's `type` filled in. Errors are printed as `Semantic error at LINE:COL: message`, and the compiler stops before code generation.
+The AST is re-emitted with every node's `type` filled in. Errors are printed with their position and source line (Section 7), and the compiler stops before code generation.
 
 ### 4.4 Code generator output: `<name>.tac`
 
@@ -272,17 +272,29 @@ The **loader/VM** (`vm.py`, `python -m citu.vm file.cexe`) runs it with a code a
 
 Instruction set: `PUSH LOAD STORE ADD SUB MUL DIV MOD LT LE GT GE EQ NE AND OR NEG NOT JMP JZ CALL RET OUT HALT`.
 
-## 7. Usage
+## 7. Error messages (Roman Urdu)
+
+All messages reported by the lexer, parser and semantic analyzer (and the two runtime errors) live in one table, `messages.py`, with a Roman Urdu and an English text each. The default is Roman Urdu; `--lang en` selects English. Every error shows the phase, the position and the offending source line with a `^` under the column:
+
+```
+Semantic ki ghalti (line 3, column 1): variable 'y' declare karne se pehle istemal hua (pehle declare karo)
+    3 | y medalo 5;
+      | ^
+```
+
+Other examples: `'khatam' mila lekin iske liye koi 'shuro' nahi hai`, `line 2 par khole gaye 'shuro' ko band karne ke liye 'khatam' chahiye`, `sifar (0) se taqseem nahi ho sakti`, `ghalat harf '@'`, `'=' ghalat hai, assignment ke liye 'medalo' likho`.
+
+## 8. Usage
 
 ```
 set PYTHONPATH=src            (PowerShell: $env:PYTHONPATH = "src")
-python -m citu.main examples/good.citu [--opt] [--opt1] [--opt2] [--run] [--exe] [--run-exe]
+python -m citu.main examples/good.citu [--opt] [--opt1] [--opt2] [--run] [--exe] [--run-exe] [--lang ur|en]
 python -m pytest
 ```
 
 Outputs are written to `out/`: `.tok`, `.ast.json`, `.sym`, `.tac`, and `.opt.tac` / `.opt1.tac` / `.opt2.tac` for the optimisers, and `.obj`, `runtime.obj`, `.cexe` for phase 6.
 
-## 8. Git Repository
+## 9. Git Repository
 
 - **Student ID:** BSCS23180
 - **Repository URL:** `https://github.com/ShariqShoaib07/citu-compiler`
@@ -294,7 +306,7 @@ Outputs are written to `out/`: `.tok`, `.ast.json`, `.sym`, `.tac`, and `.opt.ta
 /doc        design document (this file)
 /examples   hello.citu, factorial_loop.citu, good.citu, bad.citu
 /src/citu   lexer, parser, ast_nodes, semantic, tac, codegen,
-            optimizer, optimizer1, optimizer2, interpreter,
+            optimizer, optimizer1, optimizer2, interpreter, messages,
             objfile, exegen, runtime, linker, vm, main
 /tests      one test file per stage
 README.md

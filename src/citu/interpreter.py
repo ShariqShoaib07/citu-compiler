@@ -2,6 +2,7 @@
 Values are 32-bit signed ints; comparisons/logic give 1 or 0; '/' and '%'
 truncate toward zero like C."""
 import sys
+from .messages import msg
 from .tac import TAC
 
 
@@ -16,7 +17,7 @@ def wrap32(v):
 
 def _div(a, b):
     if b == 0:
-        raise RuntimeErr("division by zero")
+        raise RuntimeErr(msg("rt_div0"))
     q = abs(a) // abs(b)
     return q if (a >= 0) == (b >= 0) else -q
 
@@ -50,7 +51,7 @@ class TACInterpreter:
         while pc < len(program):
             steps += 1
             if steps > self.max_steps:
-                raise RuntimeErr("step limit exceeded (infinite loop?)")
+                raise RuntimeErr(msg("rt_steps"))
             i = program[pc]; pc += 1
             if i.op in ARITH:
                 self.env[i.result] = wrap32(ARITH[i.op](self.val(i.arg1), self.val(i.arg2)))

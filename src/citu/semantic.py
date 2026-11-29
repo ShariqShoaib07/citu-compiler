@@ -1,6 +1,7 @@
 """Phase 3 - Symbol table + semantic analyzer. Input: AST. Output: annotated AST,
 symbol table dump (out/<name>.sym), list of error strings."""
 from .lexer import TYPES
+from .messages import msg, format_error
 
 NUMERIC = set(TYPES)
 
@@ -35,12 +36,21 @@ class SymbolTable:
         return None
 
 
+class ErrorText(str):
+    """An error message (a plain string) that also remembers line and column."""
+    def __new__(cls, text, line, col):
+        self = super().__new__(cls, text)
+        self.line, self.col = line, col
+        return self
+
+
 class SemanticAnalyzer:
     def __init__(self):
         self.table, self.errors = SymbolTable(), []
 
-    def err(self, node, msg):
-        self.errors.append(f"Semantic error at {node.line}:{node.col}: {msg}")
+    def err(self, node, text):
+        self.errors.append(ErrorText(format_error("Semantic", node.line, node.col, text),
+                                     node.line, node.col))
 
     def analyze(self, root):
         for st in root.children:
@@ -53,18 +63,18 @@ class SemanticAnalyzer:
             if n.children:
                 t = self.expr(n.children[0])
                 if t and t not in NUMERIC:
-                    self.err(n, f"cannot initialise {n.dtype} variable '{n.value}' with {t}")
+                    self.err(n, msg("sem_init", t1=n.dtype, name=n.value, t2=t))
             if not self.table.declare(n.value, n.dtype, n.line):
-                self.err(n, f"variable '{n.value}' already declared in this scope")
+                self.err(n, msg("sem_redecl", name=n.value))
         elif k == "Assign":
             sym = self.table.lookup(n.value)
             t = self.expr(n.children[0])
             if sym is None:
-                self.err(n, f"variable '{n.value}' used before declaration")
+                self.err(n, msg("sem_undecl", name=n.value))
             else:
                 n.dtype = sym.dtype
                 if t and t not in NUMERIC:
-                    self.err(n, f"cannot assign {t} to {sym.dtype} variable '{n.value}'")
+                    self.err(n, msg("sem_assign", t=t, dt=sym.dtype, name=n.value))
         elif k == "Block":
             self.table.enter()
             for c in n.children:
@@ -84,7 +94,7 @@ class SemanticAnalyzer:
         elif k == "Identifier":
             sym = self.table.lookup(n.value)
             if sym is None:
-                self.err(n, f"variable '{n.value}' used before declaration")
+                self.err(n, msg("sem_undecl", name=n.value))
                 n.dtype = ""
             else:
                 n.dtype = sym.dtype
@@ -92,7 +102,7 @@ class SemanticAnalyzer:
             t = self.expr(n.children[0])
             if n.value == "-":
                 if t and t not in NUMERIC:
-                    self.err(n, "unary '-' needs a number")
+                    self.err(n, msg("sem_neg"))
                 n.dtype = t
             else:
                 n.dtype = "bool"
@@ -102,9 +112,9 @@ class SemanticAnalyzer:
             if op in ("+", "-", "*", "/", "%"):
                 for t in (a, b):
                     if t and t not in NUMERIC:
-                        self.err(n, f"operator '{op}' needs numbers, got {t}")
+                        self.err(n, msg("sem_op", op=op, t=t))
                 if op in ("/", "%") and n.children[1].kind == "Number" and int(n.children[1].value) == 0:
-                    self.err(n, "division by zero")
+                    self.err(n, msg("sem_div0"))
                 n.dtype = a or b
             else:                                     # comparison / logical
                 n.dtype = "bool"

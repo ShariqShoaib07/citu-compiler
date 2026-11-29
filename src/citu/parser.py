@@ -1,5 +1,6 @@
 """Phase 2b - Recursive-descent parser. Input: list[Token]. Output: AST (Node)."""
 from .lexer import CituError
+from .messages import msg
 from .ast_nodes import Node
 
 
@@ -25,8 +26,8 @@ class Parser:
     def expect(self, lexeme, what=None):
         if not self.is_(lexeme):
             t = self.peek()
-            found = "end of file" if t.type == "EOF" else repr(t.lexeme)
-            self.error(f"expected {what or repr(lexeme)}, found {found}")
+            found = msg("eof") if t.type == "EOF" else repr(t.lexeme)
+            self.error(msg("expected", what=what or repr(lexeme), found=found))
         return self.advance()
 
     def end_stmt(self):          # ';' is optional so both styles work
@@ -53,9 +54,9 @@ class Parser:
         if self.is_("shuro"):
             return self.block()
         if self.is_("khatam"):
-            self.error("'khatam' without matching 'shuro'")
+            self.error(msg("stray_khatam"))
         if self.is_("magar"):
-            self.error("'magar' without matching 'agar'")
+            self.error(msg("stray_magar"))
         if t.type == "IDENT" and self.is_("medalo", 1):
             return self.assignment()
         return self.expr_stmt()
@@ -64,7 +65,7 @@ class Parser:
         ty = self.advance()
         name = self.peek()
         if name.type != "IDENT":
-            self.error("expected variable name after type")
+            self.error(msg("need_name"))
         self.advance()
         node = Node("VarDecl", name.lexeme, line=name.line, col=name.col, dtype=ty.lexeme)
         if self.is_("medalo"):
@@ -95,7 +96,7 @@ class Parser:
         node = Node("Block", line=start.line, col=start.col)
         while not self.is_("khatam"):
             if self.peek().type == "EOF":
-                self.error("missing 'khatam' to close block opened at line %d" % start.line)
+                self.error(msg("missing_khatam", line=start.line))
             node.children.append(self.statement())
         self.advance()
         return node
@@ -158,5 +159,5 @@ class Parser:
             self.advance(); return Node("Identifier", t.lexeme, line=t.line, col=t.col)
         if self.is_("("):
             self.advance(); e = self.expression(); self.expect(")"); return e
-        found = "end of file" if t.type == "EOF" else repr(t.lexeme)
-        self.error(f"unexpected {found} in expression")
+        found = msg("eof") if t.type == "EOF" else repr(t.lexeme)
+        self.error(msg("bad_expr", found=found))

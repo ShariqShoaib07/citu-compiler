@@ -3,7 +3,8 @@ Writes out/<name>.tok, .ast.json, .sym, .tac (and .opt.tac with --opt).
 --opt1 = local optimiser, --opt2 = global optimiser (both can be combined:
 opt1 runs first, then opt2). --run executes the final TAC.
 --exe = Exe Gen + Linker: out/<name>.obj, out/runtime.obj, out/<name>.cexe;
---run-exe = --exe and then run the executable on the virtual machine."""
+--run-exe = --exe and then run the executable on the virtual machine.
+--lang ur|en = language of error messages (default ur = Roman Urdu)."""
 import json, os, sys
 from .lexer import tokenize, write_tokens, CituError
 from .parser import Parser
@@ -17,6 +18,7 @@ from .objfile import dump_object
 from .exegen import generate_object
 from .runtime import runtime_object
 from .linker import link, dump_executable, LinkError
+from .messages import set_lang, msg, snippet
 from .vm import load_executable, run_executable
 
 
@@ -28,13 +30,25 @@ def write_tac(code, path):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    lang = "ur"                                  # Roman Urdu is the default
+    for a in list(args):
+        if a.startswith("--lang="):
+            lang = a.split("=", 1)[1]; args.remove(a)
+    if "--lang" in args:
+        k = args.index("--lang")
+        lang = args[k + 1] if k + 1 < len(args) else ""
+        del args[k:k + 2]
+    try:
+        set_lang(lang)
+    except ValueError:
+        print("--lang must be 'ur' (Roman Urdu) or 'en' (English)"); return 2
     run, opt = "--run" in args, "--opt" in args
     opt1, opt2 = "--opt1" in args, "--opt2" in args
     run_exe = "--run-exe" in args
     exe = "--exe" in args or run_exe
     files = [a for a in args if not a.startswith("--")]
     if not files:
-        print("usage: python -m citu.main <file.citu> [--opt] [--opt1] [--opt2] [--run] [--exe] [--run-exe]"); return 2
+        print("usage: python -m citu.main <file.citu> [--opt] [--opt1] [--opt2] [--run] [--exe] [--run-exe] [--lang ur|en]"); return 2
     path = files[0]
     base = os.path.splitext(os.path.basename(path))[0]
     os.makedirs("out", exist_ok=True)
@@ -44,7 +58,10 @@ def main(argv=None):
         write_tokens(toks, f"out/{base}.tok")
         ast = Parser(toks).parse()
     except CituError as e:
-        print(e); return 1
+        print(e)
+        if snippet(src, e.line, e.col):
+            print(snippet(src, e.line, e.col))
+        return 1
     sem = SemanticAnalyzer()
     errors = sem.analyze(ast)
     json.dump(ast.to_dict(), open(f"out/{base}.ast.json", "w"), indent=2)
@@ -52,7 +69,9 @@ def main(argv=None):
     if errors:
         for e in errors:
             print(e)
-        print(f"{len(errors)} semantic error(s)")
+            if snippet(src, e.line, e.col):
+                print(snippet(src, e.line, e.col))
+        print(msg("n_sem_errors", n=len(errors)))
         return 1
     code = TACGenerator().generate(ast)
     write_tac(code, f"out/{base}.tac")
@@ -83,12 +102,12 @@ def main(argv=None):
         try:
             TACInterpreter().run(code)
         except RuntimeErr as e:
-            print(f"Runtime error: {e}"); return 1
+            print(msg("runtime_error", text=e)); return 1
     if run_exe:
         try:
             run_executable(*load_executable(open(f"out/{base}.cexe").read()))
         except RuntimeErr as e:
-            print(f"Runtime error: {e}"); return 1
+            print(msg("runtime_error", text=e)); return 1
     return 0
 
 

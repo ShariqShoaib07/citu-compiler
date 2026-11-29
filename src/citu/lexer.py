@@ -1,10 +1,11 @@
 """Phase 2a - Lexer. Input: source text. Output: list[Token] (+ out/<name>.tok)."""
 from dataclasses import dataclass
+from .messages import msg, format_error
 
 
 class CituError(Exception):
     def __init__(self, phase, line, col, msg):
-        super().__init__(f"{phase} error at {line}:{col}: {msg}")
+        super().__init__(format_error(phase, line, col, msg))
         self.phase, self.line, self.col, self.msg = phase, line, col, msg
 
 
@@ -59,9 +60,9 @@ def tokenize(src):
             j = i + 1
             toks.append(Token("PUNCT", c, line, start_col))
         elif c == "=":
-            raise CituError("Lexical", line, col, "unexpected '=' (assignment uses 'medalo')")
+            raise CituError("Lexical", line, col, msg("lex_equals"))
         else:
-            raise CituError("Lexical", line, col, f"unexpected character {c!r}")
+            raise CituError("Lexical", line, col, msg("lex_char", c=repr(c)))
         col += j - i
         i = j
     toks.append(Token("EOF", "", line, col))
