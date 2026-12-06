@@ -1,0 +1,13 @@
+int32 n medalo 5;
+int32 result medalo 1;
+jabtak (n > 1) shuro
+    result medalo result * n;
+    n medalo n - 1;
+khatam
+agar (result == 120) shuro
+    likho(1);
+khatam
+magar
+shuro
+    likho(0);
+khatam

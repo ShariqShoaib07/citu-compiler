@@ -1,0 +1,10 @@
+// Nested loops: 3 x 3 table
+int32 i medalo 1;
+jabtak (i <= 3) shuro
+    int32 j medalo 1;
+    jabtak (j <= 3) shuro
+        likho(i * j);
+        j medalo j + 1;
+    khatam
+    i medalo i + 1;
+khatam

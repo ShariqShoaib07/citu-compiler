@@ -1,0 +1,19 @@
+// Optimizer boss: bohat sa extra code. Dekho kitna udta hai!
+int32 unused medalo 99;
+int32 k medalo 2 * 3 + 4;
+int32 i medalo 1;
+int32 total medalo 0;
+jabtak (i <= 4) shuro
+    int32 sq medalo i * i;
+    int32 sq2 medalo i * i;
+    total medalo total + sq + sq2;
+    i medalo i + 1;
+khatam
+agar (1 > 0) shuro
+    likho(total);
+khatam
+magar
+shuro
+    likho(0);
+khatam
+likho(k);

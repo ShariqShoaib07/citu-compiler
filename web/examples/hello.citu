@@ -1,0 +1,4 @@
+int32 a medalo 10;
+int32 b medalo 3;
+int32 sum medalo a + b * 2;
+likho(sum);

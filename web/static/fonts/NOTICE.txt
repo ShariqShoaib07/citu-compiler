@@ -1,0 +1,4 @@
+Bundled fonts (so the demo works offline), all under the SIL Open Font License 1.1:
+  Press Start 2P  - CodeMan38          VT323          - Peter Hull
+  Inter           - Rasmus Andersson   JetBrains Mono - JetBrains
+Packaged from the @fontsource npm distributions.

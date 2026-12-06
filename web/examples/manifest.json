@@ -1,0 +1,12 @@
+[
+  {"id": "hello", "title": "Salam Duniya", "tag": "Pehla program", "file": "hello.citu"},
+  {"id": "everything", "title": "Sab Kuch", "tag": "Har feature ek jagah", "file": "everything.citu"},
+  {"id": "factorial", "title": "Factorial Loop", "tag": "Loop ka badshah", "file": "factorial_loop.citu"},
+  {"id": "fibonacci", "title": "Fibonacci", "tag": "10 numbers ki line", "file": "fibonacci.citu"},
+  {"id": "tables", "title": "Nested Tables", "tag": "Loop ke andar loop", "file": "tables.citu"},
+  {"id": "shadow", "title": "Scope Ka Khel", "tag": "Andar x, bahar x", "file": "shadow.citu"},
+  {"id": "boss", "title": "Optimizer Boss", "tag": "Extra code ki chhutti", "file": "optimizer_boss.citu"},
+  {"id": "courtroom", "title": "Courtroom Case", "tag": "4 galtiyan, ek case", "file": "courtroom.citu"},
+  {"id": "maths", "title": "Maths Resign", "tag": "Runtime ki ghalti", "file": "maths_resign.citu"},
+  {"id": "infinite", "title": "Infinite Loop Victim", "tag": "Bachao!", "file": "infinite_loop.citu"}
+]

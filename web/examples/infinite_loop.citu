@@ -1,0 +1,5 @@
+// Infinite Loop Victim: ye kabhi khatam nahi hoga
+int32 x medalo 1;
+jabtak (x > 0) shuro
+    x medalo x + 1;
+khatam

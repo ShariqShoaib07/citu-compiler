@@ -1,0 +1,3 @@
+// Compiler ko pata nahi chalega... VM ko chalega
+int32 z medalo 0;
+likho(10 / z);

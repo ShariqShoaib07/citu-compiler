@@ -1,0 +1,7 @@
+// Scope ka khel: andar wala x alag hai
+int32 x medalo 1;
+agar (x > 0) shuro
+    int32 x medalo 7;
+    likho(x);
+khatam
+likho(x);

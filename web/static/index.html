@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITU - The Desi Compiler Arcade</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="logo" href="#" aria-label="Citu HQ">
+    <span class="logo-mascot" id="logoMascot"></span>
+    <span class="logo-text">CITU<small>The Desi Compiler Arcade</small></span>
+  </a>
+  <div class="top-actions">
+    <label class="lang" title="Compiler error language">
+      <span>Errors</span>
+      <select id="lang">
+        <option value="ur">Roman Urdu</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= HQ ======================= -->
+  <section class="hero" id="hq">
+    <div class="mascot-wrap">
+      <div class="mascot" id="mascot"></div>
+      <div class="mood-tag" id="moodTag">Citu Bot</div>
+    </div>
+    <div class="hero-text">
+      <div class="eyebrow">CITU HQ</div>
+      <h1 id="welcome">Kya scene hai, coder?</h1>
+      <div class="bubble" id="bubble"><span id="bubbleText">Code likho, history banao.</span></div>
+    </div>
+  </section>
+
+  <section class="workbench">
+    <div class="card editor-card">
+      <div class="card-head">
+        <div class="title"><span class="dot lime"></span> main.citu</div>
+        <div class="head-tools">
+          <select id="examples" aria-label="Example programs"></select>
+        </div>
+      </div>
+      <div class="editor" id="editorBox">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="code-scroll" id="codeScroll">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"
+                    aria-label="Citu source code"></textarea>
+        </div>
+      </div>
+      <div class="editor-foot">
+        <div class="btns">
+          <button class="btn run" id="runBtn" title="Ctrl + Enter">&#9654; RUN CODE</button>
+          <button class="btn debug" id="debugBtn" title="Walk through every stage, one by one">&#128027; DEBUG</button>
+        </div>
+        <div class="cursor-pos" id="cursorPos">Ln 1, Col 1</div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card console-card">
+        <div class="card-head">
+          <div class="title"><span class="dot orange"></span> Execution Ground</div>
+          <div class="chips" id="runChips"></div>
+        </div>
+        <div class="console" id="console"><span class="muted">&gt; RUN CODE dabao, output yahan aayega...</span></div>
+      </div>
+      <div class="card court-card" id="court"></div>
+    </div>
+  </section>
+
+  <!-- ======================= Pipeline ======================= -->
+  <section class="card pipeline-card" id="pipeline">
+    <div class="card-head">
+      <div class="title"><span class="dot purple"></span> Compiler Shehar &mdash; 10 locations</div>
+      <div class="muted small" id="pipeSummary">Kisi bhi location par click karo aur andar jhaank lo</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="stage-grid" id="stageGrid"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card recent-card">
+      <div class="card-head"><div class="title"><span class="dot lime"></span> Recent programs</div></div>
+      <div id="recent" class="recent"></div>
+    </div>
+    <div class="card tip-card">
+      <div class="card-head"><div class="title"><span class="dot orange"></span> Citu ki zubaan</div></div>
+      <table class="cheat">
+        <tr><td><code>int32 x;</code></td><td>variable declare</td></tr>
+        <tr><td><code>x medalo 5;</code></td><td>assignment (<code>medalo</code> = <code>=</code>)</td></tr>
+        <tr><td><code>agar (x &gt; 1) shuro &hellip; khatam</code></td><td>if</td></tr>
+        <tr><td><code>&hellip; magar shuro &hellip; khatam</code></td><td>else</td></tr>
+        <tr><td><code>jabtak (x &gt; 1) shuro &hellip; khatam</code></td><td>while</td></tr>
+        <tr><td><code>likho(x);</code></td><td>print</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">CITU &mdash; asli compiler, asli output. Jokes sirf upar se hain. &nbsp;|&nbsp; Ctrl + Enter = RUN</footer>
+
+<!-- stage location drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<script src="js/mascot.js"></script>
+<script src="js/roasts.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/courtroom.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

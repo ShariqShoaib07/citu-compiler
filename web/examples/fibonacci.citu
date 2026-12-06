@@ -1,0 +1,11 @@
+// Pehle 10 Fibonacci numbers
+int32 a medalo 0;
+int32 b medalo 1;
+int32 i medalo 0;
+jabtak (i < 10) shuro
+    likho(a);
+    int32 t medalo a + b;
+    a medalo b;
+    b medalo t;
+    i medalo i + 1;
+khatam
