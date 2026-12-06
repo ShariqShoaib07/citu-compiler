@@ -181,6 +181,7 @@
 
   const Mascot = {
     MOODS,
+    tools: { grid, rect, px, art, svgOf },
     html(mood, crop) { return svgOf(build(mood, false), crop); },
     /* a live mascot element that blinks and can change mood */
     attach(el, tagEl) {

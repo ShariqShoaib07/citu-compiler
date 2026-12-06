@@ -54,6 +54,8 @@
 
   /* ------------------------------------------------------------------ stages */
   Stages.renderMap($('stageGrid'), $('timeline'), (i) => openStage(i));
+  FightClub.init($('fight'));
+  VMD.init($('vmd'));
   Courtroom.init($('court'), (line, col) => { editor.goto(line, col); $('editorBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 
   function openStage(i, opts) {
@@ -160,6 +162,8 @@
     Stages.closeDrawer();
     Stages.reset();
     Courtroom.idle();
+    FightClub.empty('Kachra Monster spawn ho raha hai...');
+    VMD.clear('Executable ban rahi hai...');
     editor.markErrors([]);
     say(Roasts.pick(Roasts.BUBBLES.thinking), 'thinking');
     $('console').innerHTML = '<span class="muted">&gt; compile ho raha hai...</span>';
@@ -180,6 +184,9 @@
     if (token !== state.runToken) return;
 
     renderConsole(res);
+    FightClub.setResult(res);
+    loadTrace(res, token);
+    CituBus.emit('run', res);
     $('pipeSummary').textContent = res.ok ? 'Sab 10 locations pass. Kisi par bhi click karke andar jhaank lo.' : 'Ghalti mili. Laal location par click karo aur Courtroom dekho.';
     const errLines = res.errors.map(e => e.line).filter(n => n > 0);
     editor.markErrors(errLines);
@@ -205,6 +212,17 @@
       setTimeout(() => openStage(0, { debug: true }), 350);
       void failIdx;
     }
+  }
+
+  async function loadTrace(res, token) {
+    const linked = res.stages.find(s => s.id === 'linker').status === 'pass';
+    if (!linked) { VMD.clear('Compile nahi hua, isliye debugger ke liye executable nahi bani.'); return; }
+    try {
+      const r = await fetch('/api/trace', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: editor.value, lang: $('lang').value }) });
+      const t = await r.json();
+      if (token === state.runToken) VMD.load(t);
+    } catch (e) { VMD.clear('Trace nahi mil saka (server chal raha hai?).'); }
   }
 
   $('runBtn').addEventListener('click', () => run(false));

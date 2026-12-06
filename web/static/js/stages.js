@@ -204,6 +204,7 @@
   /* ---------------------------------------------------------- map + drawer */
   const Stages = {
     STAGES,
+    diffView, tacRow, tacList,
     result: null,
     current: -1,
     onDebugNext: null,
@@ -272,6 +273,16 @@
         const inspector = S.diff ? diffView(st.data) : INSPECT[S.id](st.data, res);
         body.appendChild(inspector);
         if (S.diff) body.appendChild(section(`${S.real}: poora TAC (baad)`, tacList(st.data.tac)));
+        if (S.diff || S.id === 'vm') {
+          const jb = h('button', 'btn small jumpbtn', S.diff ? '\u2694 Fight Club mein dekho' : '\u{1F41B} Debugger mein chalao');
+          jb.addEventListener('click', () => {
+            this.closeDrawer();
+            const target = document.getElementById(S.diff ? 'fight' : 'vmd');
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (S.diff && window.FightClub) FightClub.select(['codegen2', 'opt1', 'opt2'].indexOf(S.id));
+          });
+          body.insertBefore(jb, body.children[3] || null);
+        }
       } else if (st && st.status === 'fail') {
         const err = (res.errors || []).filter(e => e.stage === S.id);
         const box = h('div', 'fail-box');

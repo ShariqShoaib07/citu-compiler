@@ -30,3 +30,12 @@ API: `GET /api/examples`, `POST /api/run {source, lang}`, `POST /api/trace {sour
 Source size is capped, the VM/interpreter have a hard step limit (an infinite loop
 becomes a normal runtime error), output is capped, and the server binds to
 127.0.0.1 only.
+
+## What is in the interface
+
+- **Compiler Shehar**: the 10 stages as locations; click one to inspect its real output.
+- **Courtroom**: real compiler error first (line, column, source line), then Citu's reaction.
+- **Optimizer Fight Club**: the original TAC vs Code Gen 2, Optimizer 1 and Optimizer 2, with the
+  real instruction counts, real removed instructions and a replayable animation.
+- **VM Debugger**: step forward/back, run, pause, reset, speed, scrubber and breakpoints over the
+  real execution trace (`/api/trace`): operand stack, call stack, data memory, output.

@@ -97,3 +97,22 @@ def test_all_bundled_examples_behave():
             assert not r["ok"], ex["id"]
         else:
             assert r["ok"] and r["verify"]["tac_matches_vm"], ex["id"]
+
+
+def test_trace_output_matches_run_for_every_working_example():
+    for ex in json.loads((ROOT / "web/examples/manifest.json").read_text()):
+        src = (ROOT / "web/examples" / ex["file"]).read_text()
+        run = run_pipeline(src)
+        if not run["ok"] and ex["id"] != "maths":
+            continue
+        t = trace_program(src)
+        assert t["ok"], ex["id"]
+        if run["ok"]:
+            assert t["output"] == run["output"] and not t["error"], ex["id"]
+        else:
+            assert t["error"] and t["error_key"] == "rt_div0"
+
+
+def test_trace_of_infinite_loop_is_cut_off():
+    t = trace_program("int32 x medalo 1; jabtak (x > 0) shuro x medalo x + 1; khatam")
+    assert t["ok"] and t["truncated"] and len(t["steps"]) == 4000
