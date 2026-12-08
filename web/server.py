@@ -7,6 +7,9 @@ API (all JSON):
     GET  /api/examples               list of example programs with their source
     POST /api/run    {source, lang}  real compilation + execution, every stage's output
     POST /api/trace  {source, lang}  instruction-by-instruction VM trace
+    GET  /api/challenges             daily challenge + boss battles
+    GET  /api/chaos?seed=N           reproducible broken program (Chaos Mode)
+    (/api/run also accepts an optional `goal` and then returns `goal_result`)
 """
 import argparse
 import json
@@ -19,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from web.pipeline import run_pipeline, trace_program  # noqa: E402
+from web import challenges  # noqa: E402
 
 MIME = {".html": "text/html", ".css": "text/css", ".js": "application/javascript",
         ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml",
@@ -59,6 +63,21 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/api/examples":
             return self._json(load_examples())
+        if path == "/api/challenges":
+            return self._json(challenges.listing(load_examples()))
+        if path == "/api/chaos":
+            import random
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                seed = int(q.get("seed", [random.randrange(1, 10**6)])[0])
+            except ValueError:
+                seed = random.randrange(1, 10**6)
+            lang = q.get("lang", ["ur"])[0]
+            try:
+                return self._json(challenges.make_chaos(seed, lang if lang in ("ur", "en") else "ur"))
+            except Exception as e:
+                return self._json({"error": str(e)}, 500)
         if path in ("", "/"):
             path = "/index.html"
         target = (STATIC / path.lstrip("/")).resolve()
@@ -83,6 +102,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad request"}, 400)
         try:
             fn = run_pipeline if self.path == "/api/run" else trace_program
+            if self.path == "/api/run":
+                return self._json(challenges.run_with_goal(source, lang, body.get("goal")))
             return self._json(fn(source, lang))
         except Exception as e:                    # never crash the server
             return self._json({"error": f"internal error: {type(e).__name__}: {e}"}, 500)

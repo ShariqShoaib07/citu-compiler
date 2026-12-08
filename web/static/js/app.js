@@ -171,7 +171,7 @@
     let res;
     try {
       const r = await fetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: editor.value, lang: $('lang').value }) });
+        body: JSON.stringify({ source: editor.value, lang: $('lang').value, goal: (window.Game && Game.activeGoal()) || undefined }) });
       res = await r.json();
       if (!r.ok || !res.stages) throw new Error(res.error || 'server error');
     } catch (e) {
@@ -186,7 +186,7 @@
     renderConsole(res);
     FightClub.setResult(res);
     loadTrace(res, token);
-    CituBus.emit('run', res);
+    CituBus.emit('run', { res, source: editor.value, goal_result: res.goal_result });
     $('pipeSummary').textContent = res.ok ? 'Sab 10 locations pass. Kisi par bhi click karke andar jhaank lo.' : 'Ghalti mili. Laal location par click karo aur Courtroom dekho.';
     const errLines = res.errors.map(e => e.line).filter(n => n > 0);
     editor.markErrors(errLines);

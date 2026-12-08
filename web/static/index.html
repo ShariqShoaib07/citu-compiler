@@ -15,9 +15,10 @@
     <span class="logo-text">CITU<small>The Desi Compiler Arcade</small></span>
   </a>
   <nav class="nav" aria-label="Sections">
-    <a href="#hq">HQ</a><a href="#court">Courtroom</a><a href="#pipeline">Shehar</a><a href="#fight">Fight Club</a><a href="#vmd">Debugger</a>
+    <a href="#hq">HQ</a><a href="#arcade">Missions</a><a href="#court">Courtroom</a><a href="#pipeline">Shehar</a><a href="#fight">Fight Club</a><a href="#vmd">Debugger</a>
   </nav>
   <div class="top-actions">
+    <div class="hud" id="hud"></div>
     <label class="lang" title="Compiler error language">
       <span>Errors</span>
       <select id="lang">
@@ -41,6 +42,9 @@
       <div class="bubble" id="bubble"><span id="bubbleText">Code likho, history banao.</span></div>
     </div>
   </section>
+
+  <section class="card arcade-card" id="arcade"></section>
+  <div class="mission-bar" id="missionBar" hidden></div>
 
   <section class="workbench">
     <div class="card editor-card">
@@ -129,5 +133,7 @@
 <script src="js/fight.js"></script>
 <script src="js/vmdebug.js"></script>
 <script src="js/app.js"></script>
+<script src="js/game.js"></script>
+<script src="js/missions.js"></script>
 </body>
 </html>

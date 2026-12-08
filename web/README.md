@@ -39,3 +39,9 @@ becomes a normal runtime error), output is capped, and the server binds to
   real instruction counts, real removed instructions and a replayable animation.
 - **VM Debugger**: step forward/back, run, pause, reset, speed, scrubber and breakpoints over the
   real execution trace (`/api/trace`): operand stack, call stack, data memory, output.
+
+## Round 3: game layer
+XP / levels, 12 badges, daily challenge, 4 boss battles and Chaos Mode. A mission is judged by the
+real compiler on the server (`web/challenges.py`, `goal` in `/api/run`). Progress is stored in the
+browser (`localStorage: citu.game`); "Progress reset" in the Badges tab clears it.
+Endpoints: `GET /api/challenges`, `GET /api/chaos?seed=N`. Tests: `tests/test_challenges.py`.
